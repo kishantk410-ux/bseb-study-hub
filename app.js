@@ -13,7 +13,7 @@
   });
 
   const defaultState = {
-    theme: "auto",
+    theme: "dark",
     checked: {},
     openDays: { d0: true, d1: true },
     customTasks: [],
@@ -1226,7 +1226,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=3").then(reg => {
+      navigator.serviceWorker.register("./sw.js?v=4").then(reg => {
         reg.update().catch(() => {});
       }).catch(() => {});
       let refreshed = false;
