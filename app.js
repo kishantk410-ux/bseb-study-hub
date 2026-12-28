@@ -177,7 +177,7 @@
   function renderExamStrip() {
     const el = document.getElementById("exam-strip");
     el.innerHTML = DATA.examDates.map(e =>
-      `<span class="pill" style="cursor:default;">${e.label}: <strong>${e.date}</strong></span>`
+      `<span class="exam-chip">${e.label} <strong>${e.date}</strong></span>`
     ).join("");
   }
 
@@ -200,6 +200,12 @@
     document.getElementById("stat-tasks").textContent = `${done} / ${total}`;
     document.getElementById("stat-days").textContent = `${daysDone} / ${DATA.days.length}`;
     document.getElementById("overall-progress-fill").style.width = `${pct}%`;
+
+    const heroRing = document.getElementById("hero-ring-fill");
+    if (heroRing) {
+      const circ = 2 * Math.PI * 30;
+      heroRing.style.strokeDashoffset = String(circ * (1 - pct / 100));
+    }
 
     const bioDate = new Date("2027-02-01T09:30:00+05:30");
     const diffDays = Math.max(0, Math.ceil((bioDate - new Date()) / 86400000));
@@ -306,12 +312,14 @@
       header.className = "day-header";
       header.innerHTML = `
         <div>
-          <div class="day-meta">${d.date} (${d.day})${allDone ? `<span class="done-badge">Done</span>` : ""}</div>
+          <div class="day-meta"><span>${d.date} • ${d.day}</span>${allDone ? `<span class="done-badge">✓ Done</span>` : ""}</div>
           <div class="day-title">${escapeHtml(d.title)}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;">
-          <span>${doneCount}/${d.tasks.length}</span>
-          <span>${isOpen ? "▾" : "▸"}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="day-count-pill">${doneCount}/${d.tasks.length}</span>
+          <span class="chevron ${isOpen ? "open" : ""}" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
         </div>
       `;
       header.onclick = () => {
