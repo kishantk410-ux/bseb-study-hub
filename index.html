@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -136,6 +136,10 @@
                   <strong id="stat-countdown">--</strong>
                 </div>
               </div>
+              <div class="hero-actions">
+                <button type="button" id="btn-jump-next" class="hero-btn solid">Continue Next Day →</button>
+                <button type="button" id="btn-open-flashcards" class="hero-btn">⚡ Flashcards</button>
+              </div>
             </div>
 
             <div class="card" style="padding:12px 14px;">
@@ -143,6 +147,22 @@
               <div class="progress-track" style="margin-top:10px;display:none;">
                 <div class="progress-fill" id="overall-progress-fill" style="width:0%"></div>
               </div>
+            </div>
+
+            <div class="tip-card" id="tip-card">
+              <div class="tip-icon">💡</div>
+              <div>
+                <strong>Daily BSEB Exam Tip</strong>
+                <span id="daily-tip-text">Loading tip...</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row-between" style="margin-bottom:10px;">
+                <span style="font-size:13.5px;font-weight:700;">Subject Progress</span>
+                <span class="muted" style="font-size:12px;" id="subj-summary-label">Track every subject</span>
+              </div>
+              <div class="subj-progress-grid" id="subj-progress-grid"></div>
             </div>
 
             <!-- Custom Task Form -->
@@ -174,16 +194,35 @@
             </div>
 
             <div id="days-list" class="stack"></div>
+
+            <div class="card backup-bar">
+              <div>
+                <strong style="font-size:13px;display:block;">Backup Your Progress</strong>
+                <span class="muted" style="font-size:12px;">Export or restore tasks, notes, streaks &amp; scores as JSON</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="btn-export-data" class="btn btn-sm">Export Backup</button>
+                <button type="button" id="btn-import-data" class="btn btn-sm">Import</button>
+                <input type="file" id="import-file-input" accept="application/json" style="display:none;" />
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- VIEW 2: MCQ QUIZ -->
+        <!-- VIEW 2: MCQ QUIZ & FLASHCARDS -->
         <section id="view-quiz" class="view">
-          <div class="page-header">
-            <h1>MCQ Quiz Bank</h1>
-            <p>High-yield BSEB Class 12 objective questions with instant explanations</p>
+          <div class="page-header row-between">
+            <div>
+              <h1>Quiz &amp; Flashcards</h1>
+              <p>Practice BSEB objective MCQs or flip active-recall flashcards</p>
+            </div>
+            <div class="segmented" id="practice-mode-toggle">
+              <button type="button" data-mode="mcq" class="active">MCQ Quiz</button>
+              <button type="button" data-mode="flashcards">Flashcards</button>
+            </div>
           </div>
-          <div class="stack">
+
+          <div id="mcq-panel" class="stack">
             <div class="scroll-row" id="quiz-subject-tabs"></div>
             <div id="quiz-stage" class="card"></div>
             <div class="card">
@@ -193,6 +232,14 @@
               </div>
               <div id="quiz-history"></div>
             </div>
+          </div>
+
+          <div id="flashcards-panel" class="stack" style="display:none;">
+            <div class="row-between">
+              <div class="scroll-row" id="fc-subject-tabs" style="flex:1;"></div>
+              <span class="muted" id="fc-mastered-label" style="font-weight:700;white-space:nowrap;">0 mastered</span>
+            </div>
+            <div id="fc-stage"></div>
           </div>
         </section>
 
@@ -333,6 +380,11 @@
             </div>
 
             <div class="card">
+              <h2 style="margin:0 0 12px;font-size:15px;">Score Trend (Last 10 Tests)</h2>
+              <div class="trend-chart-wrap" id="mock-trend-chart"></div>
+            </div>
+
+            <div class="card">
               <div class="row-between" style="margin-bottom:8px;">
                 <h2 style="margin:0;font-size:15px;">Logged Tests</h2>
                 <span class="muted" id="mock-count">0 tests</span>
@@ -375,7 +427,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
