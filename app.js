@@ -23,6 +23,7 @@
     focusLog: {}, // { "YYYY-MM-DD": minutes }
     focusSessions: 0,
     bestStreak: 0,
+    masteredCards: {},
   };
 
   let state = loadState();
@@ -31,8 +32,13 @@
     phase: "all",
     subject: "all",
     hideDone: false,
+    practiceMode: "mcq",
     quizSubject: "All",
     quizRun: null,
+    fcSubject: "All",
+    fcIndex: 0,
+    fcFlipped: false,
+    fcDeck: [],
     sheetSubject: "Physics",
     sheetQuery: "",
     noteQuery: "",
@@ -855,9 +861,341 @@
         renderMocks();
       };
     });
+
+    renderMockTrendChart();
   }
 
-  // ========== PWA INSTALL & OFFLINE STATUS ==========
+  // ========== v3: LIVE COUNTDOWNS, TIP & SUBJECT PROGRESS ==========
+  function renderLiveCountdowns() {
+    const el = document.getElementById("exam-strip");
+    if (!el || !DATA.examSchedule) return;
+    const now = new Date();
+    el.innerHTML = DATA.examSchedule.map(e => {
+      const target = new Date(e.iso);
+      const diff = Math.max(0, Math.ceil((target - now) / 86400000));
+      return `<span class="countdown-chip">${e.label} • ${e.date} <span class="days">${diff}d</span></span>`;
+    }).join("");
+  }
+
+  function renderDailyTip() {
+    const el = document.getElementById("daily-tip-text");
+    if (!el || !DATA.tips || !DATA.tips.length) return;
+    const dayIndex = new Date().getDate() % DATA.tips.length;
+    el.textContent = DATA.tips[dayIndex];
+  }
+
+  function renderSubjectProgress() {
+    const grid = document.getElementById("subj-progress-grid");
+    if (!grid) return;
+    const totals = {};
+    const dones = {};
+    DATA.subjects.forEach(s => { totals[s] = 0; dones[s] = 0; });
+    DATA.days.forEach(d => {
+      d.tasks.forEach(t => {
+        if (totals[t.subject] !== undefined) {
+          totals[t.subject]++;
+          if (state.checked[t.id]) dones[t.subject]++;
+        }
+      });
+    });
+    state.customTasks.forEach(ct => {
+      if (totals[ct.subject] !== undefined) {
+        totals[ct.subject]++;
+        if (ct.done) dones[ct.subject]++;
+      }
+    });
+
+    grid.innerHTML = DATA.subjects.map(s => {
+      const tot = totals[s] || 0;
+      const dn = dones[s] || 0;
+      const pct = tot ? Math.round((dn / tot) * 100) : 0;
+      return `
+        <div class="subj-prog-item">
+          <div class="subj-prog-top">
+            <span class="subj-tag subj-${s}" style="padding:1px 7px;">${s}</span>
+            <span style="font-variant-numeric:tabular-nums;">${pct}%</span>
+          </div>
+          <div class="progress-track" style="height:6px;">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="muted" style="font-size:11px;margin-top:4px;">${dn}/${tot} tasks</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Wrap renderPlanStats so subject progress always stays in sync
+  const _origRenderPlanStats = renderPlanStats;
+  const syncPlanStats = () => {
+    _origRenderPlanStats();
+    renderSubjectProgress();
+  };
+
+  // Hero quick actions
+  const btnJumpNext = document.getElementById("btn-jump-next");
+  if (btnJumpNext) {
+    btnJumpNext.addEventListener("click", () => {
+      const next = DATA.days.find(d => d.tasks.some(t => !state.checked[t.id]));
+      if (!next) {
+        showToast("All 29 days completed!");
+        return;
+      }
+      ui.phase = "all";
+      ui.subject = "all";
+      ui.hideDone = false;
+      document.getElementById("hide-done-toggle").checked = false;
+      state.openDays[next.id] = true;
+      saveState();
+      renderPhaseTabs();
+      renderSubjectFilters();
+      renderDays();
+      setTimeout(() => {
+        const cards = document.querySelectorAll("#days-list .day-card");
+        const idx = DATA.days.findIndex(d => d.id === next.id);
+        if (cards[idx]) cards[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    });
+  }
+
+  const btnOpenFc = document.getElementById("btn-open-flashcards");
+  if (btnOpenFc) {
+    btnOpenFc.addEventListener("click", () => {
+      switchView("quiz");
+      setPracticeMode("flashcards");
+    });
+  }
+
+  // Re-hook task checkboxes inside renderDays and custom task list to update subject progress
+  document.addEventListener("change", e => {
+    if (e.target && e.target.type === "checkbox") {
+      setTimeout(renderSubjectProgress, 0);
+    }
+  });
+
+  // ========== v3: FLASHCARDS ==========
+  function setPracticeMode(mode) {
+    ui.practiceMode = mode;
+    document.querySelectorAll("#practice-mode-toggle button").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    const mcqPanel = document.getElementById("mcq-panel");
+    const fcPanel = document.getElementById("flashcards-panel");
+    if (mcqPanel && fcPanel) {
+      mcqPanel.style.display = mode === "mcq" ? "flex" : "none";
+      fcPanel.style.display = mode === "flashcards" ? "flex" : "none";
+    }
+    if (mode === "flashcards") {
+      buildFlashcardDeck();
+      renderFlashcards();
+    }
+  }
+
+  document.querySelectorAll("#practice-mode-toggle button").forEach(btn => {
+    btn.addEventListener("click", () => setPracticeMode(btn.dataset.mode));
+  });
+
+  function buildFlashcardDeck(doShuffle = false) {
+    const all = DATA.flashcards || [];
+    const filtered = ui.fcSubject === "All"
+      ? [...all]
+      : all.filter(c => c.subject === ui.fcSubject);
+    ui.fcDeck = doShuffle ? shuffle(filtered) : filtered;
+    ui.fcIndex = 0;
+    ui.fcFlipped = false;
+  }
+
+  function renderFcTabs() {
+    const el = document.getElementById("fc-subject-tabs");
+    if (!el) return;
+    el.innerHTML = "";
+    ["All", "Biology", "Physics", "Chemistry", "English", "Hindi"].forEach(s => {
+      const btn = document.createElement("button");
+      btn.className = `pill ${ui.fcSubject === s ? "active" : ""}`;
+      btn.textContent = s;
+      btn.onclick = () => {
+        ui.fcSubject = s;
+        buildFlashcardDeck();
+        renderFcTabs();
+        renderFlashcards();
+      };
+      el.appendChild(btn);
+    });
+  }
+
+  function renderFlashcards() {
+    const stage = document.getElementById("fc-stage");
+    const label = document.getElementById("fc-mastered-label");
+    if (!stage) return;
+
+    if (!ui.fcDeck.length) buildFlashcardDeck();
+    const totalAll = (DATA.flashcards || []).length;
+    const masteredCount = Object.values(state.masteredCards || {}).filter(Boolean).length;
+    if (label) label.textContent = `${masteredCount}/${totalAll} mastered`;
+
+    if (!ui.fcDeck.length) {
+      stage.innerHTML = `<div class="card empty-state">No flashcards for this subject.</div>`;
+      return;
+    }
+
+    const card = ui.fcDeck[ui.fcIndex];
+    const isMastered = !!(state.masteredCards && state.masteredCards[card.id]);
+
+    stage.innerHTML = `
+      <div class="stack">
+        <div class="fc-scene">
+          <div class="fc-card ${ui.fcFlipped ? "flipped" : ""}" id="fc-flip-target" role="button" tabindex="0" aria-label="Flip flashcard">
+            <div class="fc-face">
+              <div class="row-between">
+                <span class="subj-tag subj-${card.subject}">${card.subject}</span>
+                <span class="muted" style="font-size:12px;font-weight:700;">Card ${ui.fcIndex + 1} / ${ui.fcDeck.length}</span>
+              </div>
+              <div class="fc-q">${escapeHtml(card.q)}</div>
+              <div class="muted" style="text-align:center;font-size:12px;">Tap card to reveal answer ↻</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="row-between">
+                <span class="subj-tag subj-${card.subject}">${card.subject}</span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--primary);">Answer</span>
+              </div>
+              <div class="fc-a">${escapeHtml(card.a)}</div>
+              <div class="muted" style="text-align:center;font-size:12px;">Tap to flip back ↺</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between" style="justify-content:center;gap:10px;">
+          <button type="button" class="btn" id="fc-prev">← Prev</button>
+          <button type="button" class="btn ${isMastered ? "btn-primary" : ""}" id="fc-master">
+            ${isMastered ? "✓ Mastered" : "Mark Mastered"}
+          </button>
+          <button type="button" class="btn" id="fc-next">Next →</button>
+          <button type="button" class="btn btn-sm" id="fc-shuffle">Shuffle</button>
+        </div>
+      </div>
+    `;
+
+    const flipEl = document.getElementById("fc-flip-target");
+    const toggleFlip = () => {
+      ui.fcFlipped = !ui.fcFlipped;
+      flipEl.classList.toggle("flipped", ui.fcFlipped);
+    };
+    flipEl.addEventListener("click", toggleFlip);
+    flipEl.addEventListener("keydown", e => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleFlip(); }
+    });
+
+    document.getElementById("fc-prev").onclick = () => {
+      ui.fcIndex = (ui.fcIndex - 1 + ui.fcDeck.length) % ui.fcDeck.length;
+      ui.fcFlipped = false;
+      renderFlashcards();
+    };
+    document.getElementById("fc-next").onclick = () => {
+      ui.fcIndex = (ui.fcIndex + 1) % ui.fcDeck.length;
+      ui.fcFlipped = false;
+      renderFlashcards();
+    };
+    document.getElementById("fc-shuffle").onclick = () => {
+      buildFlashcardDeck(true);
+      renderFlashcards();
+      showToast("Deck shuffled");
+    };
+    document.getElementById("fc-master").onclick = () => {
+      if (!state.masteredCards) state.masteredCards = {};
+      state.masteredCards[card.id] = !state.masteredCards[card.id];
+      if (state.masteredCards[card.id]) recordActivity(0);
+      saveState();
+      renderFlashcards();
+    };
+  }
+
+  // ========== v3: MOCK TREND SVG CHART ==========
+  function renderMockTrendChart() {
+    const el = document.getElementById("mock-trend-chart");
+    if (!el) return;
+    const recent = [...state.mocks].slice(0, 10).reverse();
+    if (!recent.length) {
+      el.innerHTML = `<div class="muted" style="text-align:center;padding:18px 0;">Log mock tests to see your score trend chart.</div>`;
+      return;
+    }
+
+    const w = 420, h = 150, padL = 32, padR = 16, padT = 16, padB = 26;
+    const innerW = w - padL - padR;
+    const innerH = h - padT - padB;
+    const pts = recent.map((m, i) => {
+      const pct = Math.round((m.score / m.total) * 100);
+      const x = padL + (recent.length === 1 ? innerW / 2 : (i / (recent.length - 1)) * innerW);
+      const y = padT + innerH - (pct / 100) * innerH;
+      return { x, y, pct, label: m.subject.slice(0, 3) };
+    });
+
+    const polyline = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const gridLines = [0, 50, 100].map(v => {
+      const gy = padT + innerH - (v / 100) * innerH;
+      return `<line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <text x="${padL - 6}" y="${gy + 4}" text-anchor="end" fill="var(--muted)" font-size="10">${v}%</text>`;
+    }).join("");
+
+    const dots = pts.map(p => `
+      <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">${p.pct}%</text>
+      <text x="${p.x}" y="${h - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${p.label}</text>
+    `).join("");
+
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Mock score trend chart">
+      ${gridLines}
+      ${pts.length > 1 ? `<polyline points="${polyline}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+      ${dots}
+    </svg>`;
+  }
+
+  // ========== v3: BACKUP EXPORT & IMPORT ==========
+  const btnExport = document.getElementById("btn-export-data");
+  if (btnExport) {
+    btnExport.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bseb-study-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded!");
+    });
+  }
+
+  const btnImport = document.getElementById("btn-import-data");
+  const fileInput = document.getElementById("import-file-input");
+  if (btnImport && fileInput) {
+    btnImport.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = { ...structuredClone(defaultState), ...parsed };
+          saveState();
+          applyTheme();
+          updateStreakUI();
+          syncPlanStats();
+          renderCustomTasks();
+          renderDays();
+          renderQuizHistory();
+          renderFlashcards();
+          renderNotes();
+          renderMocks();
+          showToast("Backup restored!");
+        } catch {
+          showToast("Invalid backup file");
+        }
+      };
+      reader.readAsText(file);
+      fileInput.value = "";
+    });
+  }
+
+  // ========== PWA INSTALL, ONLINE STATUS & AUTO-UPDATE ==========
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     ui.deferredInstall = e;
@@ -879,8 +1217,8 @@
   function updateOnlineStatus() {
     const online = navigator.onLine;
     document.getElementById("offline-dot-desk").classList.toggle("off", !online);
-    document.getElementById("offline-label-desk").textContent = online ? "Online • Cached offline" : "Offline mode active";
-    document.getElementById("mobile-status").textContent = online ? "PCB • Offline ready" : "PCB • Offline mode";
+    document.getElementById("offline-label-desk").textContent = online ? "Online • Live synced" : "Offline mode active";
+    document.getElementById("mobile-status").textContent = online ? "PCB • Live & offline ready" : "PCB • Offline mode";
   }
 
   window.addEventListener("online", updateOnlineStatus);
@@ -888,7 +1226,16 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=3").then(reg => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      let refreshed = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!refreshed) {
+          refreshed = true;
+          window.location.reload();
+        }
+      });
     });
   }
 
@@ -896,8 +1243,9 @@
   applyTheme();
   updateOnlineStatus();
   updateStreakUI();
-  renderExamStrip();
-  renderPlanStats();
+  renderLiveCountdowns();
+  renderDailyTip();
+  syncPlanStats();
   renderCustomTasks();
   renderPhaseTabs();
   renderSubjectFilters();
@@ -905,6 +1253,7 @@
   renderQuizTabs();
   renderQuizStage();
   renderQuizHistory();
+  renderFcTabs();
   renderTimer();
   renderSheetTabs();
   renderSheets();
