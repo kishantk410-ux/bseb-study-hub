@@ -12,6 +12,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -105,32 +108,39 @@
           </div>
 
           <div class="stack">
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-label">Overall Progress</div>
-                <div class="stat-value" id="stat-pct">0%</div>
+            <div class="hero-card">
+              <div class="hero-top">
+                <div>
+                  <h2 class="hero-title">Ready for Board Exams?</h2>
+                  <p class="hero-sub">Jan 3 – Jan 31, 2027 • 1st Shift: 9:30 AM – 12:45 PM</p>
+                </div>
+                <div class="hero-ring" aria-label="Overall progress">
+                  <svg viewBox="0 0 72 72">
+                    <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6" />
+                    <circle id="hero-ring-fill" cx="36" cy="36" r="30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" style="transition:stroke-dashoffset 0.35s ease;" />
+                  </svg>
+                  <div class="hero-ring-val" id="stat-pct">0%</div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Tasks Done</div>
-                <div class="stat-value" id="stat-tasks">0 / 0</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Days Finished</div>
-                <div class="stat-value" id="stat-days">0 / 29</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Bio Exam In</div>
-                <div class="stat-value" id="stat-countdown">--</div>
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <span>Tasks Done</span>
+                  <strong id="stat-tasks">0 / 0</strong>
+                </div>
+                <div class="hero-stat">
+                  <span>Days Done</span>
+                  <strong id="stat-days">0 / 29</strong>
+                </div>
+                <div class="hero-stat">
+                  <span>Bio Exam In</span>
+                  <strong id="stat-countdown">--</strong>
+                </div>
               </div>
             </div>
 
             <div class="card" style="padding:12px 14px;">
-              <div class="row-between" style="margin-bottom:8px;">
-                <span style="font-size:12.5px;font-weight:700;">Board Exam Timetable (2027)</span>
-                <span class="muted" style="font-size:12px;">1st Shift: 9:30 AM – 12:45 PM</span>
-              </div>
               <div class="scroll-row" id="exam-strip"></div>
-              <div class="progress-track" style="margin-top:12px;">
+              <div class="progress-track" style="margin-top:10px;display:none;">
                 <div class="progress-fill" id="overall-progress-fill" style="width:0%"></div>
               </div>
             </div>
