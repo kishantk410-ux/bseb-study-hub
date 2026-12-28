@@ -1,4 +1,4 @@
-const CACHE_NAME = "bseb-study-hub-v1";
+const CACHE_NAME = "bseb-study-hub-v2";
 const ASSETS = [
   "./",
   "./index.html",
