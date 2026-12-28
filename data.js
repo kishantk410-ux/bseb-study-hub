@@ -458,4 +458,57 @@ window.BSEB_DATA = {
       },
     ],
   },
+
+  flashcards: [
+    // Biology
+    { id: "fc1", subject: "Biology", q: "What is double fertilization?", a: "In angiosperms, one male gamete fuses with the egg (syngamy → zygote) and the other fuses with two polar nuclei (triple fusion → PEN/endosperm)." },
+    { id: "fc2", subject: "Biology", q: "Function of Restriction Endonuclease vs DNA Ligase?", a: "Restriction endonuclease cuts DNA at specific palindromic sites ('molecular scissors'). DNA ligase joins DNA fragments ('molecular glue')." },
+    { id: "fc3", subject: "Biology", q: "Which antibody crosses the placenta & which is in colostrum?", a: "IgG crosses the placenta. IgA is most abundant in colostrum (mother's first milk)." },
+    { id: "fc4", subject: "Biology", q: "Start codon & three Stop codons?", a: "Start: AUG (codes for Methionine). Stop: UAA, UAG, UGA." },
+    { id: "fc5", subject: "Biology", q: "3 steps of PCR in order?", a: "1. Denaturation (~94°C) → 2. Annealing (~55°C) → 3. Extension (~72°C using Taq polymerase)." },
+    { id: "fc6", subject: "Biology", q: "Difference between In-situ & Ex-situ conservation?", a: "In-situ: protecting species in natural habitat (National Parks, Sanctuaries). Ex-situ: outside natural habitat (Zoos, Seed Banks)." },
+
+    // Physics
+    { id: "fc7", subject: "Physics", q: "State Gauss's Law of Electrostatics.", a: "Total electric flux through a closed surface equals q_enclosed / ε₀.  Formula: ∮E·dA = q_in / ε₀." },
+    { id: "fc8", subject: "Physics", q: "Condition for balanced Wheatstone Bridge?", a: "P / Q = R / S  (no current flows through the galvanometer)." },
+    { id: "fc9", subject: "Physics", q: "Formula for Lens Maker's Equation?", a: "1/f = (μ − 1)(1/R₁ − 1/R₂), where μ is refractive index of lens material w.r.t. surrounding medium." },
+    { id: "fc10", subject: "Physics", q: "Formula for YDSE fringe width (β)?", a: "β = λD / d  (λ = wavelength, D = screen distance, d = slit separation)." },
+    { id: "fc11", subject: "Physics", q: "How do you convert a Galvanometer into an Ammeter vs Voltmeter?", a: "Ammeter: connect a LOW resistance (shunt) in parallel. Voltmeter: connect a HIGH resistance in series." },
+    { id: "fc12", subject: "Physics", q: "Einstein's Photoelectric Equation?", a: "K_max = hν − Φ₀  (where Φ₀ = hν₀ is the work function of the metal)." },
+
+    // Chemistry
+    { id: "fc13", subject: "Chemistry", q: "What is the Nernst Equation at 298 K?", a: "E = E° − (0.0591 / n) log₁₀ Q." },
+    { id: "fc14", subject: "Chemistry", q: "Half-life (t₁/₂) of a First-Order reaction?", a: "t₁/₂ = 0.693 / k  (independent of initial concentration)." },
+    { id: "fc15", subject: "Chemistry", q: "Hoffmann Bromamide Degradation reaction?", a: "R-CONH₂ + Br₂ + 4NaOH → R-NH₂ + Na₂CO₃ + 2NaBr + 2H₂O (primary amine with 1 less carbon)." },
+    { id: "fc16", subject: "Chemistry", q: "Distinguish Aldol Condensation vs Cannizzaro Reaction.", a: "Aldol: aldehydes/ketones WITH α-hydrogen + dil. NaOH. Cannizzaro: aldehydes WITHOUT α-hydrogen (HCHO, PhCHO) + conc. NaOH." },
+    { id: "fc17", subject: "Chemistry", q: "What is Lucas Reagent & its use?", a: "Conc. HCl + anhydrous ZnCl₂. Distinguishes 3° (instant turbidity), 2° (~5 min), and 1° (no turbidity at room temp) alcohols." },
+    { id: "fc18", subject: "Chemistry", q: "Reimer-Tiemann vs Kolbe's Reaction?", a: "Reimer-Tiemann: Phenol + CHCl₃ + NaOH → Salicylaldehyde. Kolbe's: Phenol + NaOH + CO₂/H⁺ → Salicylic acid." },
+
+    // English & Hindi
+    { id: "fc19", subject: "English", q: "Authors of: Indian Civilization and Culture & Bharat is My Home?", a: "Mahatma Gandhi & Dr. Zakir Husain respectively." },
+    { id: "fc20", subject: "English", q: "Poets of: Sweetest Love I Do Not Goe & Ode to Autumn?", a: "John Donne & John Keats respectively." },
+    { id: "fc21", subject: "English", q: "Passive voice rule for Simple Present (V₁/V₅)?", a: "Object + is/am/are + V₃ + by + Subject.  (e.g., She writes a letter → A letter is written by her.)" },
+    { id: "fc22", subject: "Hindi", q: "'बातचीत', 'उसने कहा था' और 'अर्धनारीश्वर' के लेखक?", a: "बालकृष्ण भट्ट, चंद्रधर शर्मा गुलेरी, और रामधारी सिंह दिनकर।" },
+    { id: "fc23", subject: "Hindi", q: "'संपूर्ण क्रांति' और 'पुत्र वियोग' किसने रचा?", a: "'संपूर्ण क्रांति': जयप्रकाश नारायण (भाषण) | 'पुत्र वियोग': सुभद्रा कुमारी चौहान (कविता)।" },
+    { id: "fc24", subject: "Hindi", q: "संधि और समास में मुख्य अंतर?", a: "संधि दो वर्णों (अक्षरों) के मेल से होती है; समास दो या अधिक शब्दों (पदों) के मेल से बनता है।" },
+  ],
+
+  tips: [
+    "In BSEB exams, you get DOUBLE options in MCQs (35 of 70 in PCB; 50 of 100 in languages). Answer the ones you are 100% sure about first!",
+    "Always draw Biology & Physics diagrams neatly with a sharp pencil and label them in straight horizontal lines on the right side.",
+    "In Chemistry, write balanced equations with reagents above the arrow — examiners award step marks for correct reagents.",
+    "Solve every full mock test strictly between 9:30 AM and 12:45 PM to train your brain for the exact BSEB 1st shift timing.",
+    "Never leave a 5-mark Physics derivation blank: write the statement, neat diagram, and starting formula for partial credit.",
+    "Keep concise 1-page author/poet matching sheets ready for English (Feb 4) and Hindi (Feb 6) — they are guaranteed free marks!",
+    "Spend 15 minutes every night reviewing your mistake notebook from MCQs and mock tests before sleeping.",
+  ],
+
+  examSchedule: [
+    { label: "Practicals", iso: "2027-01-11T09:00:00+05:30", date: "Jan 11–21" },
+    { label: "Biology", iso: "2027-02-01T09:30:00+05:30", date: "Feb 1" },
+    { label: "Physics", iso: "2027-02-03T09:30:00+05:30", date: "Feb 3" },
+    { label: "English", iso: "2027-02-04T09:30:00+05:30", date: "Feb 4" },
+    { label: "Chemistry", iso: "2027-02-05T09:30:00+05:30", date: "Feb 5" },
+    { label: "Hindi", iso: "2027-02-06T09:30:00+05:30", date: "Feb 6" },
+  ],
 };
